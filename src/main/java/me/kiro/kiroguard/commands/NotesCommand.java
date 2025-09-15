@@ -1,0 +1,12 @@
+package me.kiro.kiroguard.commands;
+import me.kiro.kiroguard.KiroGuard;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+public class NotesCommand extends BaseCommand {
+    public NotesCommand(KiroGuard plugin) { super(plugin, "notes"); }
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        sender.sendMessage("§cNotes command - Coming soon!");
+        return true;
+    }
+}

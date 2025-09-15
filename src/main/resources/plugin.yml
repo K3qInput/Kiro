@@ -1,0 +1,272 @@
+name: KiroGuard
+version: '2.0'
+main: me.kiro.kiroguard.KiroGuard
+api-version: '1.20'
+load: STARTUP
+loadbefore: [ '*' ]
+authors: [ Kiro ]
+description: Advanced next-generation punishment system for Minecraft servers with modern features
+website: https://github.com/Kiro/KiroGuard
+softdepend: [ PlaceholderAPI ]
+folia-supported: false
+
+commands:
+  punish:
+    description: Open punishment GUI for a player
+    usage: /punish <player>
+    permission: kiroguard.punish
+    aliases: [ p ]
+  ban:
+    description: Permanently ban a player 
+    usage: /ban <player> <reason> [-s] [-t template] [-d duration] [--ip]
+    permission: kiroguard.ban
+  tempban:
+    description: Temporarily ban a player 
+    usage: /tempban <player> <duration> <reason> [-s] [-t template] [--ip]
+    permission: kiroguard.tempban
+  mute:
+    description: Permanently mute a player 
+    usage: /mute <player> <reason> [-s] [-t template] [-d duration] [--ip]
+    permission: kiroguard.mute
+  tempmute:
+    description: Temporarily mute a player 
+    usage: /tempmute <player> <duration> <reason> [-s] [-t template] [--ip]
+    permission: kiroguard.tempmute
+  kick:
+    description: Kick a player from the server 
+    usage: /kick <player> <reason> [-s] [-t template] [--ip]
+    permission: kiroguard.kick
+  warn:
+    description: Warn a player
+    usage: /warn <player> <reason> [-s] [-t template]
+    permission: kiroguard.warn
+  unban:
+    description: Unban a player
+    usage: /unban <player> [reason]
+    permission: kiroguard.unban
+  unmute:
+    description: Unmute a player
+    usage: /unmute <player> [reason]
+    permission: kiroguard.unmute
+  ipban:
+    description: Permanently ban an IP address
+    usage: /ipban <ip> <reason> [-s]
+    permission: kiroguard.ipban
+  ipmute:
+    description: Permanently mute an IP address
+    usage: /ipmute <ip> <reason> [-s]
+    permission: kiroguard.ipmute
+  history:
+    description: View punishment history of a player
+    usage: /history <player> [page]
+    permission: kiroguard.history
+    aliases: [ h ]
+  checkban:
+    description: Check active punishments for a player
+    usage: /checkban <player>
+    permission: kiroguard.checkban
+    aliases: [ check, cb ]
+  notes:
+    description: View or add notes for a player
+    usage: /notes <player> [note]
+    permission: kiroguard.notes
+  staffstatus:
+    description: View staff punishment statistics
+    usage: /staffstatus <staff> [timeframe]
+    permission: kiroguard.staffstatus
+  stats:
+    description: View global punishment statistics
+    usage: /stats [timeframe]
+    permission: kiroguard.stats
+  rollback:
+    description: Rollback a punishment by ID
+    usage: /rollback <id> [reason]
+    permission: kiroguard.rollback
+  kiroguard:
+    description: Main KiroGuard command
+    usage: /kiroguard <reload|about|version|export|import>
+    permission: kiroguard.admin
+    aliases: [ kg, kiro ]
+  banlist:
+    description: List all active bans with pagination and filtering
+    usage: /banlist [page] [--ip] [--filter <text>] [--export]
+    permission: kiroguard.banlist
+  mutelist:
+    description: List all active mutes with pagination and filtering
+    usage: /mutelist [page] [--ip] [--filter <text>] [--export]
+    permission: kiroguard.mutelist
+  blame:
+    description: Show detailed information about who issued a punishment
+    usage: /blame <punishment_id>
+    permission: kiroguard.blame
+  alts:
+    description: Check for alt accounts of a player with advanced detection
+    usage: /alts <player> [--strict] [--punished] [--vpn]
+    permission: kiroguard.alts
+  warns:
+    description: View all warnings for a player
+    usage: /warns <player> [page]
+    permission: kiroguard.warns
+  unwarn:
+    description: Remove a specific warning by ID
+    usage: /unwarn <warning_id> [reason]
+    permission: kiroguard.unwarn
+  freeze:
+    description: Freeze a player in place for investigation
+    usage: /freeze <player> [reason]
+    permission: kiroguard.freeze
+  unfreeze:
+    description: Unfreeze a frozen player
+    usage: /unfreeze <player>
+    permission: kiroguard.unfreeze
+  banwave:
+    description: Create and manage ban waves
+    usage: /banwave <create|add|execute|cancel> [args]
+    permission: kiroguard.banwave
+  appeal:
+    description: Submit or manage punishment appeals
+    usage: /appeal <submit|list|review> [args]
+    permission: kiroguard.appeal
+  analytics:
+    description: View advanced punishment analytics
+    usage: /analytics [timeframe] [--type <punishment_type>]
+    permission: kiroguard.analytics
+
+permissions:
+  kiroguard.*:
+    description: Access to all KiroGuard features
+    children:
+      kiroguard.punish: true
+      kiroguard.ban: true
+      kiroguard.tempban: true
+      kiroguard.mute: true
+      kiroguard.tempmute: true
+      kiroguard.kick: true
+      kiroguard.warn: true
+      kiroguard.unban: true
+      kiroguard.unmute: true
+      kiroguard.history: true
+      kiroguard.checkban: true
+      kiroguard.notes: true
+      kiroguard.staffstatus: true
+      kiroguard.stats: true
+      kiroguard.rollback: true
+      kiroguard.admin: true
+      kiroguard.bypass: true
+      kiroguard.notify: true
+      kiroguard.reload: true
+      kiroguard.ipban: true
+      kiroguard.ipmute: true
+      kiroguard.banlist: true
+      kiroguard.mutelist: true
+      kiroguard.blame: true
+      kiroguard.alts: true
+      kiroguard.warns: true
+      kiroguard.unwarn: true
+      kiroguard.freeze: true
+      kiroguard.unfreeze: true
+      kiroguard.banwave: true
+      kiroguard.appeal: true
+      kiroguard.analytics: true
+  kiroguard.punish:
+    description: Access to punishment GUI
+    default: op
+  kiroguard.ban:
+    description: Ban players
+    default: op
+  kiroguard.tempban:
+    description: Temporarily ban players
+    default: op
+  kiroguard.mute:
+    description: Mute players
+    default: op
+  kiroguard.tempmute:
+    description: Temporarily mute players
+    default: op
+  kiroguard.kick:
+    description: Kick players
+    default: op
+  kiroguard.warn:
+    description: Warn players
+    default: op
+  kiroguard.unban:
+    description: Unban players
+    default: op
+  kiroguard.unmute:
+    description: Unmute players
+    default: op
+  kiroguard.history:
+    description: View punishment history
+    default: op
+  kiroguard.checkban:
+    description: Check active punishments
+    default: op
+  kiroguard.notes:
+    description: Manage player notes
+    default: op
+  kiroguard.staffstatus:
+    description: View staff statistics
+    default: op
+  kiroguard.stats:
+    description: View global statistics
+    default: op
+  kiroguard.rollback:
+    description: Rollback punishments
+    default: op
+  kiroguard.admin:
+    description: Administrative commands
+    default: op
+  kiroguard.reload:
+    description: Reload plugin configuration
+    default: op
+  kiroguard.bypass:
+    description: Bypass all punishments
+    default: false
+  kiroguard.bypass.override:
+    description: Override punishment bypass protection
+    default: false
+  kiroguard.notify:
+    description: Receive punishment notifications
+    default: op
+  kiroguard.ipban:
+    description: Ban IP addresses
+    default: op
+  kiroguard.ipmute:
+    description: Mute IP addresses
+    default: op
+  kiroguard.banlist:
+    description: List all active bans
+    default: op
+  kiroguard.mutelist:
+    description: List all active mutes
+    default: op
+  kiroguard.blame:
+    description: Show detailed information about who issued a punishment
+    default: op
+  kiroguard.alts:
+    description: Check for alt accounts of a player
+    default: op
+  kiroguard.warns:
+    description: View all warnings for a player
+    default: op
+  kiroguard.unwarn:
+    description: Remove a specific warning by ID
+    default: op
+  kiroguard.freeze:
+    description: Freeze players for investigation
+    default: op
+  kiroguard.unfreeze:
+    description: Unfreeze frozen players
+    default: op
+  kiroguard.banwave:
+    description: Create and manage ban waves
+    default: op
+  kiroguard.appeal:
+    description: Submit or manage punishment appeals
+    default: true
+  kiroguard.appeal.review:
+    description: Review and process appeals
+    default: op
+  kiroguard.analytics:
+    description: View advanced punishment analytics
+    default: op

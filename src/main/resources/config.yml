@@ -1,0 +1,289 @@
+database:
+  type: "sqlite"  # Options: sqlite, mysql, postgresql
+  
+  sqlite:
+    file: "kiroguard.db"
+    auto_backup: true
+    backup_interval: 600
+    max_backups: 10
+  
+  mysql:
+    enabled: false
+    host: "localhost"
+    port: 3306
+    database: "kiroguard"
+    username: "root"
+    password: ""
+    ssl: false
+    connection_pool:
+      maximum_pool_size: 20
+      minimum_idle: 5
+      connection_timeout: 30000
+      idle_timeout: 600000
+      max_lifetime: 1800000
+
+performance:
+  thread_pool_size: 8
+  max_concurrent_operations: 100
+  operation_timeout: 45
+  
+  cache:
+    enabled: true
+    cleanup_interval: 300
+    max_cache_size: 25000
+    expire_after_access: 3600
+    expire_after_write: 7200
+  
+  async:
+    worker_threads: 4
+    
+  optimization:
+    lazy_load_history: true
+    batch_size: 50
+    preload_frequent_data: true
+
+notifications:
+  chat:
+    enabled: true
+    broadcast_permission: "kiroguard.notify"
+    format: "&8[&cKiroGuard&8] &7{message}"
+  
+  actionbar_updates: true
+  actionbar_interval: 20
+  
+  titles:
+    enabled: true
+    duration: 80
+    fade_in: 10
+    fade_out: 20
+
+cross_server:
+  enabled: false
+  sync_interval: 30
+  sync_punishments: true
+  sync_player_data: true
+  sync_banwave: true
+  broadcast_punishments: true
+  require_authentication: true
+  authentication_key: "your-secret-key-here"
+  encryption: true
+  
+  servers:
+    - name: "lobby"
+      host: "localhost"
+      port: 25565
+      enabled: true
+    - name: "survival"
+      host: "localhost"
+      port: 25566
+      enabled: true
+
+console_commands:
+  enabled: false
+  
+  on_ban:
+    - "broadcast &c{player} has been banned by {staff} for {reason}"
+  
+  on_tempban:
+    - "broadcast &c{player} has been temporarily banned by {staff} for {reason}"
+  
+  on_mute:
+    - "broadcast &6{player} has been muted by {staff} for {reason}"
+  
+  on_tempmute:
+    - "broadcast &6{player} has been temporarily muted by {staff} for {reason}"
+  
+  on_kick:
+    - "broadcast &e{player} has been kicked by {staff} for {reason}"
+  
+  on_warn:
+    - "log punishment warn {player} {staff} {reason}"
+  
+  on_unban:
+    - "broadcast &a{player} has been unbanned by {staff}"
+  
+  on_unmute:
+    - "broadcast &a{player} has been unmuted by {staff}"
+    
+  on_freeze:
+    - "broadcast &b{player} has been frozen by {staff} for investigation"
+    
+  on_unfreeze:
+    - "broadcast &a{player} has been unfrozen by {staff}"
+
+integrations:
+  discord:
+    enabled: true
+    webhook_url: "https://discord.com/api/webhooks/REPLACE_WITH_YOUR_WEBHOOK"
+    username: "KiroGuard"
+    avatar_url: "https://i.imgur.com/kiroguard-avatar.png"
+    embed_color: 3447003
+    
+    send_on:
+      ban: true
+      tempban: true
+      mute: true
+      tempmute: true
+      kick: true
+      warn: true
+      unban: true
+      unmute: true
+      freeze: true
+      unfreeze: true
+      appeal_submitted: true
+      banwave_executed: true
+    
+    rich_embeds: true
+    include_evidence: true
+    ping_roles:
+      severe_punishments: "<@&role_id>"
+      appeals: "<@&moderator_role>"
+  
+  placeholderapi:
+    enabled: true
+    custom_placeholders: true
+  
+  luckperms:
+    enabled: false
+    auto_sync_permissions: false
+  
+  vault:
+    enabled: false
+
+debug:
+  enabled: false
+  log_performance_metrics: false
+  log_cache_statistics: false
+  log_database_queries: false
+  detailed_error_logging: true
+
+features:
+  advanced_analytics: true
+  auto_punishment_escalation: true
+  vpn_detection: true
+  alt_detection_improved: true
+  appeal_system: true
+  banwave_system: true
+  freeze_system: true
+  evidence_collection: true
+  punishment_templates: true
+  metrics: true
+  auto_updates: false
+
+security:
+  ip_validation: true
+  rate_limiting:
+    enabled: true
+    max_commands_per_minute: 30
+    max_punishments_per_minute: 10
+  
+  evidence_encryption: true
+  secure_appeals: true
+  staff_activity_logging: true
+
+appeal_system:
+  enabled: true
+  url: "your-server.com/appeals"
+  auto_accept_criteria:
+    days_since_punishment: 30
+    no_recent_violations: true
+    appeal_reason_length: 100
+  
+  review_required:
+    severe_punishments: true
+    repeat_offenders: true
+    custom_reason_bans: true
+
+server_info:
+  name: "Your Server"
+  website: "your-server.com"
+  discord: "discord.gg/yourserver"
+
+punishment:
+  escalation:
+    enabled: true
+    warn_threshold: 3
+    auto_tempban_on_warns: true
+    auto_ban_on_severe: true
+  
+  duration:
+    default_tempban: "7d"
+    default_tempmute: "1h"
+    max_tempban: "365d"
+    max_tempmute: "30d"
+  
+  reasons:
+    require_reason: true
+    min_reason_length: 5
+    max_reason_length: 200
+    blocked_words: []
+
+templates:
+  enabled: true
+  auto_escalation: true
+  
+  spam:
+    level_1: 
+      type: "warn"
+      reason: "Spamming in chat"
+    level_2:
+      type: "tempmute"
+      duration: "30m"
+      reason: "Repeated spamming"
+    level_3:
+      type: "tempban"
+      duration: "1d"
+      reason: "Continued spamming after warnings"
+  
+  toxicity:
+    level_1:
+      type: "warn"
+      reason: "Toxic behavior"
+    level_2:
+      type: "tempmute"
+      duration: "2h"
+      reason: "Continued toxic behavior"
+    level_3:
+      type: "tempban"
+      duration: "3d"
+      reason: "Persistent toxicity"
+  
+  hacking:
+    level_1:
+      type: "tempban"
+      duration: "7d"
+      reason: "Use of unauthorized modifications/hacks"
+    level_2:
+      type: "tempban"
+      duration: "30d"
+      reason: "Repeated use of hacks"
+    level_3:
+      type: "ban"
+      reason: "Persistent hacking violations"
+
+menus:
+  validation:
+    enabled: true
+    check_menu_links: true
+    check_item_materials: true
+    check_action_formats: true
+    auto_fix_issues: true
+  
+  performance:
+    cache_menu_configs: true
+    async_loading: true
+  
+  available_menus:
+    - "main"
+    - "ban"
+    - "tempban"
+    - "mute"
+    - "tempmute"
+    - "kick"
+    - "warn"
+    - "notes"
+    - "unban"
+    - "unmute"
+    - "freeze"
+    - "analytics"
+    - "appeals"

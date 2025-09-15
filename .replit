@@ -65,3 +65,26 @@ deploymentTarget = "cloudrun"
 
 [agent]
 expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "KiroGuard Build"
+
+[[workflows.workflow]]
+name = "KiroGuard Build"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "mvn clean package && echo \"✅ KiroGuard JAR built successfully!\" && ls -la target/*.jar"
+
+[workflows.workflow.metadata]
+outputType = "console"
