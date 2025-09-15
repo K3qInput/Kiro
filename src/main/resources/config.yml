@@ -21,6 +21,21 @@ database:
       connection_timeout: 30000
       idle_timeout: 600000
       max_lifetime: 1800000
+  
+  postgresql:
+    enabled: false
+    host: "localhost"
+    port: 5432
+    database: "kiroguard"
+    username: "postgres"
+    password: ""
+    ssl: false
+    connection_pool:
+      maximum_pool_size: 20
+      minimum_idle: 5
+      connection_timeout: 30000
+      idle_timeout: 600000
+      max_lifetime: 1800000
 
 performance:
   thread_pool_size: 8
