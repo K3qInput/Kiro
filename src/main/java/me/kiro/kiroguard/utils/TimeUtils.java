@@ -118,4 +118,20 @@ public class TimeUtils {
         
         return getHumanReadableDuration(now, expiresAt);
     }
+    
+    /**
+     * Format time as "X time ago" from the given date
+     */
+    public static String formatTimeAgo(LocalDateTime dateTime) {
+        if (dateTime == null) {
+            return "Never";
+        }
+        
+        LocalDateTime now = LocalDateTime.now();
+        if (dateTime.isAfter(now)) {
+            return "Future date";
+        }
+        
+        return getHumanReadableDuration(dateTime, now) + " ago";
+    }
 }
