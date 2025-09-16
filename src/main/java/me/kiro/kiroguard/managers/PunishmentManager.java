@@ -610,4 +610,161 @@ public class PunishmentManager {
             punishment.setRevokeReason(rs.getString("revoke_reason"));
         }
     }
+    
+    /**
+     * Remove a note by ID (supports partial IDs)
+     */
+    public CompletableFuture<Boolean> removeNote(String noteIdString, String staffName, UUID staffUuid) {
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection connection = plugin.getDatabaseManager().getConnection()) {
+                String actualNoteId = null;
+                String playerName = null;
+                String originalStaff = null;
+                
+                // Handle partial ID (8 chars) vs full UUID
+                if (noteIdString.length() == 8) {
+                    // Search for note with partial ID
+                    String findSql = "SELECT id, player_name, staff_name FROM kiroguard_notes WHERE id LIKE ?";
+                    try (PreparedStatement findStmt = connection.prepareStatement(findSql)) {
+                        findStmt.setString(1, noteIdString + "%");
+                        ResultSet rs = findStmt.executeQuery();
+                        
+                        List<String> matches = new ArrayList<>();
+                        while (rs.next()) {
+                            matches.add(rs.getString("id"));
+                            if (matches.size() == 1) {
+                                actualNoteId = rs.getString("id");
+                                playerName = rs.getString("player_name");
+                                originalStaff = rs.getString("staff_name");
+                            }
+                        }
+                        
+                        if (matches.isEmpty()) {
+                            return false; // No match found
+                        } else if (matches.size() > 1) {
+                            Logger.info("Multiple notes match partial ID " + noteIdString + ". Please use full ID.");
+                            return false; // Ambiguous match
+                        }
+                    }
+                } else {
+                    // Full UUID provided
+                    try {
+                        UUID.fromString(noteIdString); // Validate format
+                        actualNoteId = noteIdString;
+                    } catch (IllegalArgumentException e) {
+                        Logger.info("Invalid note ID format: " + noteIdString);
+                        return false;
+                    }
+                    
+                    // Get note info for logging
+                    String checkSql = "SELECT player_name, staff_name FROM kiroguard_notes WHERE id = ?";
+                    try (PreparedStatement checkStmt = connection.prepareStatement(checkSql)) {
+                        checkStmt.setString(1, actualNoteId);
+                        ResultSet rs = checkStmt.executeQuery();
+                        
+                        if (rs.next()) {
+                            playerName = rs.getString("player_name");
+                            originalStaff = rs.getString("staff_name");
+                        } else {
+                            return false; // Note doesn't exist
+                        }
+                    }
+                }
+                
+                // Delete the note
+                String deleteSql = "DELETE FROM kiroguard_notes WHERE id = ?";
+                try (PreparedStatement deleteStmt = connection.prepareStatement(deleteSql)) {
+                    deleteStmt.setString(1, actualNoteId);
+                    int rowsAffected = deleteStmt.executeUpdate();
+                    
+                    if (rowsAffected > 0) {
+                        logStaffActivity(staffName, staffUuid, "REMOVE_NOTE", playerName,
+                                       "Removed note about " + playerName + " (originally by " + originalStaff + ")");
+                        return true;
+                    }
+                }
+                
+            } catch (SQLException e) {
+                Logger.severe("Failed to remove note " + noteIdString + ": " + e.getMessage());
+            }
+            
+            return false;
+        });
+    }
+    
+    /**
+     * Get recent notes across all players
+     */
+    public CompletableFuture<List<Note>> getRecentNotes(int limit) {
+        return CompletableFuture.supplyAsync(() -> {
+            List<Note> notes = new ArrayList<>();
+            String sql = "SELECT * FROM kiroguard_notes ORDER BY created_at DESC LIMIT ?";
+            
+            try (Connection connection = plugin.getDatabaseManager().getConnection();
+                 PreparedStatement statement = connection.prepareStatement(sql)) {
+                
+                statement.setInt(1, limit);
+                ResultSet rs = statement.executeQuery();
+                
+                while (rs.next()) {
+                    Note note = createNoteFromResultSet(rs);
+                    if (note != null) {
+                        notes.add(note);
+                    }
+                }
+                
+            } catch (SQLException e) {
+                Logger.severe("Failed to get recent notes: " + e.getMessage());
+            }
+            
+            return notes;
+        });
+    }
+    
+    /**
+     * Get a note by ID (supports partial IDs)
+     */
+    public CompletableFuture<Note> getNoteById(String noteIdString) {
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection connection = plugin.getDatabaseManager().getConnection()) {
+                
+                if (noteIdString.length() == 8) {
+                    // Handle partial ID
+                    String sql = "SELECT * FROM kiroguard_notes WHERE id LIKE ?";
+                    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                        statement.setString(1, noteIdString + "%");
+                        ResultSet rs = statement.executeQuery();
+                        
+                        List<Note> matches = new ArrayList<>();
+                        while (rs.next()) {
+                            matches.add(createNoteFromResultSet(rs));
+                        }
+                        
+                        if (matches.size() == 1) {
+                            return matches.get(0);
+                        } else if (matches.size() > 1) {
+                            Logger.info("Multiple notes match partial ID " + noteIdString);
+                        }
+                        return null;
+                    }
+                } else {
+                    // Handle full UUID
+                    String sql = "SELECT * FROM kiroguard_notes WHERE id = ?";
+                    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                        statement.setString(1, noteIdString);
+                        ResultSet rs = statement.executeQuery();
+                        
+                        if (rs.next()) {
+                            return createNoteFromResultSet(rs);
+                        }
+                    }
+                }
+                
+            } catch (SQLException e) {
+                Logger.severe("Failed to get note " + noteIdString + ": " + e.getMessage());
+            }
+            
+            return null;
+        });
+    }
 }
